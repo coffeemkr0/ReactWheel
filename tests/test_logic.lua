@@ -1,6 +1,6 @@
 -- Run via tests/run_tests.py (Lua 5.1 through lupa). Run from the repo root.
 dofile("tests/wow_stubs.lua")
-for _, f in ipairs({ "Locales", "Core", "Defaults", "Targeting", "Actions", "Wheel", "Editor", "Share", "Minimap", "Config" }) do
+for _, f in ipairs({ "Locales", "Core", "Defaults", "Targeting", "Actions", "Wheel", "Editor", "Share", "Minimap", "UI", "Config" }) do
 	assert(loadfile(f .. ".lua"), f)()
 end
 local RW = ReactWheel
@@ -419,6 +419,136 @@ Tg.ctx = {}
 eq(pcall(RW.OnEvent, nil, "CHAT_MSG_BN_WHISPER", secret(), secret(), nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, secret()), true, "a secret account id does not error")
 eq(Tg.ctx.whisper, nil, "and is not tracked")
 issecretvalue = nil
+
+-- ===== settings window (UI toolkit) =====
+RW.HideConfig()
+RW.ShowConfig()
+local cfg = RW.ConfigFrame()
+local problems = RW.UI.CheckLayout()
+for _, msg in ipairs(problems) do print("LAYOUT: " .. msg) end
+eq(#problems, 0, "no control overlaps another or sticks out of its pane (" .. #RW.UI.rects .. " controls checked)")
+eq(#RW.UI.rects > 80, true, "the layout registry covers the window")
+local before = #RW.UI.rects
+RW.UI.Record("selftest", "a", 10, 10, 50, 20, 200, 100)
+RW.UI.Record("selftest", "b", 40, 20, 50, 20, 200, 100)
+RW.UI.Record("selftest", "c", 190, 10, 30, 20, 200, 100)
+local sawOverlap, sawOutside = false, false
+for _, m in ipairs(RW.UI.CheckLayout()) do
+	if string.find(m, "'a' overlaps 'b'", 1, true) then sawOverlap = true end
+	if string.find(m, "'c' is outside", 1, true) then sawOutside = true end
+end
+eq(sawOverlap and sawOutside, true, "the layout check reports an overlap and a control outside its container")
+for i = #RW.UI.rects, before + 1, -1 do table.remove(RW.UI.rects, i) end
+
+-- button palette: readable text, unknown styles refused
+local function lum(c)
+	local function f(v) if v <= 0.03928 then return v / 12.92 end return ((v + 0.055) / 1.055) ^ 2.4 end
+	return 0.2126 * f(c[1]) + 0.7152 * f(c[2]) + 0.0722 * f(c[3])
+end
+local function contrast(a, b) local la, lb = lum(a), lum(b); if la < lb then la, lb = lb, la end return (la + 0.05) / (lb + 0.05) end
+local nstyles = 0
+for name, st in pairs(RW.UI.styles) do
+	nstyles = nstyles + 1
+	eq(contrast(st.text, st.fill) >= 4.5, true, "button style '" .. name .. "' has readable text")
+	RW.UI.Button(UIParent, "x", 40, 20, nil, name)
+end
+eq(nstyles >= 9, true, "the palette has its styles")
+eq(pcall(RW.UI.Button, UIParent, "x", 40, 20, nil, "nonsense"), false, "an unknown style is an error")
+
+-- selecting wheels and slots, saving and clearing a slot
+local p = RW.P()
+cfg.wheelRows[1]._OnClick(cfg.wheelRows[1])
+eq(cfg.wheelName:GetText(), p.wheels[p.order[1]].name, "the first wheel is shown")
+eq(cfg.wheelRows[#p.order]:IsShown(), true, "a row per wheel"); eq(cfg.wheelRows[#p.order + 1]:IsShown(), false, "and no more")
+local wid = p.order[1]
+cfg.ringButtons[3]._OnClick(cfg.ringButtons[3])
+cfg.fLabel:SetText("Hi"); cfg.fText:SetText("hello %t"); cfg.fEmote:SetText("wave"); cfg.fIcon:SetText("INV_Misc_Note_01")
+cfg.saveBtn._OnClick(cfg.saveBtn)
+local saved = p.wheels[wid].items[3]
+eq(saved.label, "Hi", "Save slot stores the label"); eq(saved.text, "hello %t", "the text"); eq(saved.emote, "WAVE", "the emote, upper-cased")
+eq(saved.icon, "INV_Misc_Note_01", "the icon")
+cfg.clearBtn._OnClick(cfg.clearBtn)
+eq(RW.IsEmpty(p.wheels[wid].items[3]), true, "Clear slot empties it")
+-- opening the editor on a slot (the wheel's right-click menu)
+RW.HideConfig()
+RW.EditSlot(wid, 5)
+eq(cfg:IsShown(), true, "EditSlot opens the settings window"); eq(cfg.slotTitle:GetText() ~= nil, true, "on that slot")
+
+-- a new wheel's list grows
+local nrows = #p.order
+cfg.wheelRows[1]._OnClick(cfg.wheelRows[1])
+local nid2 = RW.NewWheel("Extra"); RW.RefreshConfig()
+eq(cfg.wheelRows[nrows + 1]:IsShown(), true, "a new wheel gets a row"); RW.DeleteWheel(nid2); RW.RefreshConfig()
+
+-- view-only in combat: browsing works, every change is refused
+_COMBAT = true
+RW.UpdateConfigCombat(true)
+eq(cfg.banner:IsShown(), true, "a banner says the window is view-only"); eq(cfg.dim:IsShown(), true, "and the contents dim")
+local labelBefore = p.wheels[wid].items[1].label
+cfg.ringButtons[1]._OnClick(cfg.ringButtons[1])
+cfg.fLabel:SetText("Changed")
+cfg.saveBtn._OnClick(cfg.saveBtn)
+eq(p.wheels[wid].items[1].label, labelBefore, "Save does nothing in combat")
+cfg.clearBtn._OnClick(cfg.clearBtn)
+eq(p.wheels[wid].items[1].label, labelBefore, "nor does Clear")
+local slotsBefore = p.wheels[wid].slots
+RW.NewWheel("x2"); -- direct API calls are not part of the window; the New button is
+local n0 = #p.order
+RW.DeleteWheel(p.order[#p.order]); RW.RefreshConfig()
+cfg.ringButtons[2]._OnClick(cfg.ringButtons[2])
+eq(cfg.slotTitle:GetText() ~= nil, true, "browsing slots still works in combat")
+eq(p.wheels[wid].slots, slotsBefore, "the wheel is unchanged")
+RW.HideConfig(); RW.ShowConfig()
+eq(cfg:IsShown(), true, "the window opens in combat")
+RW.HideConfig()
+_COMBAT = false
+RW.UpdateConfigCombat(false)
+eq(cfg.banner:IsShown(), false, "the banner goes when combat ends"); eq(cfg.dim:IsShown(), false, "and so does the dim")
+cfg.fLabel:SetText("After"); cfg.saveBtn._OnClick(cfg.saveBtn)
+eq(p.wheels[wid].items[2].label, "After", "editing works again out of combat")
+
+-- sliders: clicks and steps (same toolkit as ActionWheels)
+local sv = {}
+local function mkSlider(get)
+	local sld = RW.UI.Slider(UIParent, 0, 100, 10, get or function() return 0 end, function(v) sv.set = v end, nil, 200)
+	sld.GetLeft = function() return 100 end; sld.GetWidth = function() return 200 end; sld.GetEffectiveScale = function() return 1 end
+	sld.SetValue = function(self, v) sv.value = v end
+	return sld
+end
+local ss = mkSlider()
+local realCursor = GetCursorPosition
+local cx = 200
+GetCursorPosition = function() return cx, 0 end
+ss._OnMouseDown(ss, "LeftButton"); eq(sv.value, 50, "clicking the middle of a track sets the middle value")
+cx = 137; ss._OnMouseDown(ss, "LeftButton"); eq(sv.value, 20, "values snap to the step")
+cx = 400; ss._OnMouseDown(ss, "LeftButton"); eq(sv.value, 100, "right of the track gives the maximum")
+_COMBAT = true; sv.value = nil
+cx = 200; ss._OnMouseDown(ss, "LeftButton"); eq(sv.value, nil, "a click on a track does nothing in combat")
+ss:Nudge(1); eq(sv.value, nil, "nor do the step buttons")
+_COMBAT = false
+local atMax = mkSlider(function() return 100 end); atMax:Nudge(1); eq(sv.value, 100, "no stepping past the maximum")
+GetCursorPosition = realCursor
+
+-- the Look tab's live preview follows the settings
+RW.HideConfig(); RW.ShowConfig()
+local lp = RW.LookPreview()
+local ps = RW.P().settings
+local def0 = RW.P().wheels[RW.P().order[1]]
+RW.RefreshConfig()
+eq(lp.state.n, def0.slots, "the preview draws the wheel's slot count"); eq(lp.slots[def0.slots]:IsShown(), true, "all its slots"); eq(lp.slots[def0.slots + 1]:IsShown(), false, "and no more")
+eq(lp.state.k, 1, "the default wheel fits at real size"); eq(lp.note:GetText(), "Shown at its real size.", "and says so")
+ps.scale = 2; RW.RefreshConfig()
+eq(math.floor(lp.state.k * 100) < 100, true, "a bigger wheel is shrunk to fit"); eq(string.find(lp.note:GetText(), "of its real size", 1, true) ~= nil, true, "and the note says so")
+ps.scale = 1; ps.radius = 200; ps.buttonSize = 110; RW.RefreshConfig()
+eq(math.floor(lp.state.diameter), 518, "diameter = 2 x (radius + button / 2 + 4) x scale")
+ps.buttonSize = 56; ps.radius = 105
+RW.SetSlotCount(RW.P().order[1], 12); RW.RefreshConfig()
+eq(lp.state.n, 12, "slot count follows the wheel")
+eq(lp.state.radius >= 56 * 12 / (2 * math.pi) + 4, true, "the ring grows to fit 12 slots, like the real wheel")
+RW.SetSlotCount(RW.P().order[1], def0.slots == 12 and 8 or def0.slots)
+RW.HideConfig()
+local problems2 = RW.UI.CheckLayout()
+eq(#problems2, 0, "the layout is still clean after all of that")
 
 print(string.format("%d checks, %d failed", total, fails))
 if fails > 0 then error("tests failed") end

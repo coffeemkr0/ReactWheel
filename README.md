@@ -45,7 +45,7 @@
 3. Start the game. New files such as images only load on a full restart, so don't rely on `/reload` for a first install or an update that adds files.
 
 ## Quick start
-1. **Pick a key.** Press `Esc` → **Key Bindings** → **AddOns** → **ReactWheel**, and set **Reaction wheel (open / hold)**. (Shortcut: Settings > Display > **Key bindings...**, or the **Set key...** button in the welcome window that appears the first time you log in with no key set.)
+1. **Pick a key.** Press `Esc` → **Key Bindings** → **AddOns** → **ReactWheel**, and set **Reaction wheel (open / hold)**. (Shortcut: Settings > Behaviour > **Key bindings...**, or the **Set key...** button in the welcome window that appears the first time you log in with no key set.)
 2. **Press your key.** The wheel opens around your mouse.
 3. **Click a reaction.** It's sent and the wheel closes.
 
@@ -64,8 +64,8 @@ That's all you need. Everything else below is optional.
 Tips:
 - The whole slice area is clickable, not just the round button.
 - The centre of the wheel shows where your reaction will go and the name of the slice under your cursor.
-- In **Hold** mode (Settings → Display → Opening) the wheel only shows while the key is held. Click a slice while still holding it.
-- Reactions sent within half a second of each other are ignored, so a double-click can't send twice. Change this in Settings → Display ("Pause between reactions").
+- In **Hold** mode (Settings → Behaviour → Opening) the wheel only shows while the key is held. Click a slice while still holding it.
+- Reactions sent within half a second of each other are ignored, so a double-click can't send twice. Change this in Settings → Behaviour ("Pause between reactions").
 
 ## Where do my reactions go?
 By default every reaction uses **smart reply**. It picks the first of these that applies:
@@ -114,30 +114,31 @@ Use **Test** to try it out, **Clear** to empty the slice, **Save** when you're d
 | **Social / Guild** | grats!, hi, bye, nice, lol, thanks!, my bad, `♥` |
 | **Emotes** | dance, wave, cheer, bow, salute, flex, cry, laugh (emote only, no chat text) |
 
-Anything you edit is saved automatically. Use **Settings → Display → Reset everything** to go back to these.
+Anything you edit is saved automatically. Use **Settings → Behaviour → Reset everything** to go back to these.
 
 ## Settings window
 Open it with `/rw config`, a click on the **minimap button**, or the "open settings" key binding.
 
 | Tab | What it does |
 |---|---|
-| **Wheels** | Pick a wheel; add, copy, delete, rename and reorder wheels; set 4–12 slots; set a wheel's default destination; choose when it opens automatically; click any slot to edit it |
-| **Display** | Button size, text size, centre-control size, ring radius, overall scale, pause between reactions; press-to-open or hold-to-show; open at cursor or screen centre; minimap button on/off; shared wheels vs. this character only; automatic wheel switching; sounds; **Reset wheels** and **Reset everything** |
+| **Wheels** | Three panes: the wheel list (add, copy, delete, reorder) | this wheel (name, default destination, auto-open, 4–12 slots) with a clickable ring preview | the selected slot's editor (label, icon, text, emote, colour, destination, sub-wheel, **Save slot** / **Test** / **Clear slot**) |
+| **Look** | Button size, text size, centre-control size, ring radius, wheel scale and settings-window size, with a **live preview** of the wheel that follows the sliders. Click a slider's bar to jump, or use its − / + buttons |
+| **Behaviour** | Press-to-open or hold-to-show; open at cursor or screen centre; automatic wheel switching; sounds; minimap button on/off; pause between reactions; shared wheels vs. this character only; **Reset wheels** and **Reset everything** |
 | **Targeting** | How long a whisper / guild / group / say message counts as "recent"; reorder or switch off the smart-reply checks; what to do when unsure; keep replying to the last whisperer; ignore whispers from certain people; `/say` sending |
 | **Emotes** | Whether emotes also play for whispers and for guild chat |
 | **Share** | Export and import wheels |
 
 **Minimap button:** left-click = settings, right-click = pick a wheel to open, drag = move it.
 
-**Make the wheel bigger:** if buttons or text are too small, raise *Button size*, *Text size* and *Centre controls* on the Display tab (or use `/rw size`). The ring grows to fit.
+**Make the wheel bigger:** if buttons or text are too small, raise *Button size*, *Text size* and *Centre controls* on the Look tab (or use `/rw size`). The ring grows to fit.
 
-**Switch wheel when my situation changes** (Display, off by default): when you get a whisper, join a group or go solo, the next time you open the wheel it switches to Quick Chat, Dungeon / Raid or Social / Guild respectively. Otherwise it reopens the wheel you used last, so a wheel you picked yourself stays put. Change which wheel goes with which situation on the Wheels tab ("Auto-opens").
+**Switch wheel when my situation changes** (Behaviour, off by default): when you get a whisper, join a group or go solo, the next time you open the wheel it switches to Quick Chat, Dungeon / Raid or Social / Guild respectively. Otherwise it reopens the wheel you used last, so a wheel you picked yourself stays put. Change which wheel goes with which situation on the Wheels tab ("Auto-opens").
 
-**Shared or per-character:** wheels are shared by all your characters by default. Switch a character to its own copy under Display → "Wheels are".
+**Shared or per-character:** wheels are shared by all your characters by default. Switch a character to its own copy under Behaviour → "Wheels are".
 
-**Sounds:** an optional soft tick when you move between slices and a click when a reaction is sent (Display → Play sounds).
+**Sounds:** an optional soft tick when you move between slices and a click when a reaction is sent (Behaviour → Play sounds).
 
-Settings and editing are locked during combat (the wheel itself still opens and sends).
+In combat the settings window still opens, but view-only: you can browse wheels and slots and see the settings, and a banner says editing unlocks when combat ends. The wheel itself still opens and sends.
 
 ## Sharing wheels
 **Settings → Share**:
@@ -177,7 +178,7 @@ Most reactions play a matching emote (nod, laugh, clap, thank…). Emotes can on
 | The reaction went to the wrong place | Check the destination shown in the centre before clicking; click it to change; or set a fixed destination for that slice |
 | I get asked "Send to:" after clicking | The addon wasn't sure where it should go. Pick one, or turn that off under Targeting → "When unsure" |
 | I can't edit in combat | Editing and the settings window are locked during combat by design |
-| I changed things and want to start over | Settings → Display → **Reset everything** (or `/rw reset all`) |
+| I changed things and want to start over | Settings → Behaviour → **Reset everything** (or `/rw reset all`) |
 | Something looks wrong | Run `/rw debug`, and open an issue with what it prints |
 
 ## For developers

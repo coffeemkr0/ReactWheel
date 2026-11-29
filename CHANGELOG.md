@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- **Settings window overhaul** (same look as ActionWheels): flat, colour-coded buttons (blue = main action, green = add, red = delete / reset, grey = everything else), underline tabs, and every control placed by a layout engine, so nothing overlaps.
+- **Wheels tab in three panes:** wheel list, this wheel with a clickable ring preview, and the slot editor on the right. The old slot editor popup is gone; right-click > Slot settings... opens the window on that slot.
+- **Display tab split in two:** **Look** (sizes, with a live preview of the wheel) and **Behaviour** (opening, sounds, profile, resets).
+- **Sliders can be clicked:** click anywhere on the bar to jump there, or use the - and + buttons.
+- **The settings window now opens in combat, view-only:** browse wheels, slots and settings while you play; editing unlocks when combat ends.
+
 ## 1.0.6
 Rolls up 1.0.4 and 1.0.5, which were never released separately.
 - **Fix: "attempt to perform string conversion on a secret string value" errors** in combat and instances. The game hides chat sender names and message text from addons there. ReactWheel no longer touches hidden values: group, guild and say chat still count as "someone spoke", a whisper from a hidden name is skipped (there is nobody readable to reply to), and a hidden Battle.net name is looked up by account id.

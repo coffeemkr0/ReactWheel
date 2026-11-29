@@ -330,9 +330,7 @@ function RW.Activate(idx, button, shift, ctrl)
 end
 
 function RW.EditSlot(wheelId, idx)
-	if RW.InCombat() then RW.Print("Editing is locked during combat.") return end
-	if RW.OpenSlotEditor then RW.OpenSlotEditor(wheelId, idx)
-	else RW.Print("The slot editor arrives in the next update.") end
+	if RW.OpenSlotEditor then RW.OpenSlotEditor(wheelId, idx) end -- in combat it opens view-only
 end
 
 -- delta: +1 next / -1 previous. stopAtEnds (the mouse wheel): do nothing at the first / last wheel
