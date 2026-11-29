@@ -648,3 +648,196 @@ function Stack:Cols(h, specs)
 	advance(self, h)
 	return out
 end
+
+---------------------------------------------------------------------------
+-- Icon picker: pages of the game's icons to click, with a search box.
+-- UI.OpenIconPicker(onPick): onPick(value) gets an icon name (e.g. "INV_Misc_Note_01") or a file number,
+-- whichever this game version lists.
+---------------------------------------------------------------------------
+local ICON_COLS, ICON_ROWS, ICON_SIZE, ICON_GAP = 9, 7, 40, 4
+local ICON_PER_PAGE = ICON_COLS * ICON_ROWS
+local iconSets -- { all = {...}, spells = {...}, items = {...} }, built on first use
+
+local function collectIcons(...)
+	local out, seen = {}, {}
+	for _, name in ipairs({ ... }) do
+		local fn = _G[name]
+		if type(fn) == "function" then
+			local t = {}
+			pcall(fn, t) -- these functions fill the table you pass in
+			for _, v in ipairs(t) do
+				local key = tostring(v)
+				if (type(v) == "string" or type(v) == "number") and not seen[key] then
+					seen[key] = true
+					out[#out + 1] = v
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- The icons the game can list: spells and abilities, items, or both (without repeats).
+function UI.IconList(which)
+	if not iconSets then
+		local spells = collectIcons("GetMacroIcons", "GetLooseMacroIcons")
+		local items = collectIcons("GetMacroItemIcons", "GetLooseMacroItemIcons")
+		local all, seen = {}, {}
+		for _, list in ipairs({ spells, items }) do
+			for _, v in ipairs(list) do
+				local key = tostring(v)
+				if not seen[key] then seen[key] = true; all[#all + 1] = v end
+			end
+		end
+		iconSets = { all = all, spells = spells, items = items }
+	end
+	return iconSets[which or "all"] or iconSets.all
+end
+
+function UI.ResetIconCache() iconSets = nil end
+
+-- A texture the game can draw for a listed icon.
+function UI.IconTexture(v)
+	if type(v) == "number" then return v end
+	if string.find(v, "[\\/]") then return v end
+	return "Interface\\Icons\\" .. v
+end
+
+-- The icons of one set that match the search text (names for names; digits for numbers).
+function UI.FilterIcons(which, query)
+	local list = UI.IconList(which)
+	query = string.lower(string.gsub(query or "", "^%s*(.-)%s*$", "%1"))
+	if query == "" then return list end
+	local out = {}
+	for _, v in ipairs(list) do
+		if string.find(string.lower(tostring(v)), query, 1, true) then out[#out + 1] = v end
+	end
+	return out
+end
+
+local picker
+local function refreshPicker()
+	local p = picker
+	local list = UI.FilterIcons(p.set, p.query)
+	p.list = list
+	local pages = math.max(1, math.ceil(#list / ICON_PER_PAGE))
+	if p.page > pages then p.page = pages end
+	if p.page < 1 then p.page = 1 end
+	for i, b in ipairs(p.cells) do
+		local v = list[(p.page - 1) * ICON_PER_PAGE + i]
+		b.value = v
+		if v ~= nil then b.tex:SetTexture(UI.IconTexture(v)); b:Show() else b:Hide() end
+	end
+	p.pageText:SetText(#list == 0 and "No icons" or string.format("Page %d of %d   (%d icons)", p.page, pages, #list))
+	for key, btn in pairs(p.setButtons) do btn:SetSelected(key == p.set) end
+end
+
+function UI.IconPicker() return picker end
+
+function UI.OpenIconPicker(onPick)
+	if not picker then
+		local W = 20 + ICON_COLS * (ICON_SIZE + ICON_GAP) - ICON_GAP
+		local H = 10 + 20 + 8 + 24 + 8 + ICON_ROWS * (ICON_SIZE + ICON_GAP) - ICON_GAP + 8 + 24 + 10
+		local f = CreateFrame("Frame", "ReactWheelIconPicker", UIParent)
+		picker = f
+		f:SetWidth(W)
+		f:SetHeight(H)
+		f:SetFrameStrata("FULLSCREEN_DIALOG")
+		f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+		f:SetMovable(true)
+		f:EnableMouse(true)
+		f:SetClampedToScreen(true)
+		f:RegisterForDrag("LeftButton")
+		f:SetScript("OnDragStart", function() f:StartMoving() end)
+		f:SetScript("OnDragStop", function() f:StopMovingOrSizing() end)
+		f:EnableMouseWheel(true)
+		f.bg = f:CreateTexture(nil, "BACKGROUND")
+		f.bg:SetAllPoints(f)
+		f.bg:SetTexture(WHITE)
+		f.bg:SetVertexColor(C.bg[1], C.bg[2], C.bg[3], 1)
+		f.border = RW.SquareBorder(f, "BORDER", 1)
+		f.border:SetVertexColor(C.line[1], C.line[2], C.line[3], 1)
+		f.page, f.set, f.query, f.list, f.cells, f.setButtons = 1, "all", "", {}, {}, {}
+		f.onPick = false
+
+		local title = UI.Text(f, "Pick an icon", 14, C.text, 250, "LEFT")
+		title:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -10)
+		local close = UI.Button(f, "x", 24, 20, function() f:Hide() end, "danger")
+		close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -8)
+
+		local inner = W - 20
+		local setW, gap = 58, 4
+		local boxW = inner - 3 * setW - 3 * gap
+		f.search = UI.Edit(f, boxW, 24)
+		f.search:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -38)
+		f.search:SetMaxLetters(40)
+		f.search:SetScript("OnTextChanged", function()
+			if UI.loading then return end
+			f.query = f.search:GetText() or ""
+			f.page = 1
+			refreshPicker()
+		end)
+		for i, spec in ipairs({ { "all", "All" }, { "spells", "Spells" }, { "items", "Items" } }) do
+			local key = spec[1]
+			local b = UI.Button(f, spec[2], setW, 24, function() f.set = key; f.page = 1; refreshPicker() end)
+			b:SetPoint("TOPLEFT", f, "TOPLEFT", 10 + boxW + gap + (i - 1) * (setW + gap), -38)
+			f.setButtons[key] = b
+		end
+
+		local top = 38 + 24 + 8
+		for i = 1, ICON_PER_PAGE do
+			local row, col = math.floor((i - 1) / ICON_COLS), (i - 1) % ICON_COLS
+			local b = CreateFrame("Button", nil, f)
+			b:SetWidth(ICON_SIZE)
+			b:SetHeight(ICON_SIZE)
+			b:SetPoint("TOPLEFT", f, "TOPLEFT", 10 + col * (ICON_SIZE + ICON_GAP), -(top + row * (ICON_SIZE + ICON_GAP)))
+			b.value = false
+			b.tex = b:CreateTexture(nil, "ARTWORK")
+			b.tex:SetPoint("TOPLEFT", b, "TOPLEFT", 2, -2)
+			b.tex:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -2, 2)
+			b.hl = b:CreateTexture(nil, "HIGHLIGHT")
+			b.hl:SetAllPoints(b)
+			b.hl:SetTexture(WHITE)
+			b.hl:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 0.35)
+			b:SetScript("OnClick", function(self)
+				if self.value == nil or self.value == false then return end
+				local cb = f.onPick
+				f:Hide()
+				if cb then cb(self.value) end
+			end)
+			b:SetScript("OnEnter", function(self)
+				if self.value == nil or self.value == false then return end
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+				GameTooltip:AddLine(tostring(self.value), 1, 1, 1)
+				GameTooltip:Show()
+			end)
+			b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+			f.cells[i] = b
+		end
+		local foot = top + ICON_ROWS * (ICON_SIZE + ICON_GAP) - ICON_GAP + 8
+		local prev = UI.Button(f, "<", 40, 24, function() f.page = f.page - 1; refreshPicker() end)
+		prev:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -foot)
+		local nxt = UI.Button(f, ">", 40, 24, function() f.page = f.page + 1; refreshPicker() end)
+		nxt:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -foot)
+		f.pageText = UI.Text(f, "", 11, C.muted, inner - 100, "CENTER")
+		f.pageText:SetPoint("TOP", f, "TOP", 0, -(foot + 6))
+		f.prev, f.next = prev, nxt
+		f:SetScript("OnMouseWheel", function(_, delta)
+			f.page = f.page - (delta > 0 and 1 or -1)
+			refreshPicker()
+		end)
+		tinsert(UISpecialFrames, "ReactWheelIconPicker")
+		f:Hide()
+	end
+	picker.onPick = onPick or false
+	picker.page, picker.query = 1, ""
+	local was = UI.loading
+	UI.loading = true
+	picker.search:SetText("")
+	UI.loading = was
+	refreshPicker()
+	picker:Show()
+	if #UI.IconList("all") == 0 then
+		RW.Print("This game version doesn't list its icons. Type an icon name or number instead.")
+	end
+end

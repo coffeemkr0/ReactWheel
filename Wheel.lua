@@ -22,11 +22,15 @@ local state = {
 local function P() return RW.P() end
 local function Def() return P().wheels[state.shown] end
 
+-- A slot's icon as a texture: a name (INV_Misc_Note_01), a full path, or a file number (typed or picked).
 local function IconPath(icon)
+	if type(icon) == "number" then return icon end
 	if not icon or icon == "" then return nil end
+	if string.find(icon, "^%d+$") then return tonumber(icon) end
 	if string.find(icon, "\\", 1, true) or string.find(icon, "/", 1, true) then return icon end
 	return "Interface\\Icons\\" .. icon
 end
+RW.IconPath = IconPath
 
 local function SlotName(slot)
 	if not slot then return "" end

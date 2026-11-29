@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Icon picker:** a **Pick...** button beside the Icon box in the slot editor opens a grid of the game's icons. Page with the arrows or the mouse wheel, search by name, filter Spells / Items, hover for the name, click to choose. File numbers now work in the Icon box too.
 - **New icons:** a proper icon in the AddOn list and a new minimap button icon (a speech bubble in a teal wheel), so it no longer shows a red question mark and is easy to tell apart from ActionWheels.
 
 ## 1.1.0

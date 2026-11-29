@@ -35,11 +35,7 @@ local function SlotName(s)
 	if s.label and s.label ~= "" then return s.label end
 	return s.text or s.emote or ""
 end
-local function IconPath(icon)
-	if not icon or icon == "" then return nil end
-	if string.find(icon, "\\", 1, true) or string.find(icon, "/", 1, true) then return icon end
-	return "Interface\\Icons\\" .. icon
-end
+local IconPath = RW.IconPath
 
 ---------------------------------------------------------------------------
 -- Wheels tab: wheel list | preview | slot editor
@@ -296,11 +292,22 @@ local function BuildWheelsTab(t)
 	-- right: the slot
 	local R = UI.Stack(right, "wheels-right", 10, 10, 346, 366, TAB_H)
 	frame.slotTitle = R:Title("Slot 1")
-	local a, b, adone = R:Split(8)
-	frame.fLabel = a:Edit("Label (on the wheel)")
+	frame.fLabel = R:Edit("Label (on the wheel)")
 	frame.fLabel:SetMaxLetters(30)
-	frame.fIcon = b:Edit("Icon (name or path)")
-	frame.fIcon:SetTextInsets(6, 28, 0, 0)
+	R:Caption("Icon (name, number or path)")
+	R:Cols(24, {
+		{ name = "icon box", build = function(parent, w)
+			frame.fIcon = UI.Edit(parent, w, 24)
+			frame.fIcon:SetTextInsets(6, 28, 0, 0)
+			return frame.fIcon
+		end },
+		{ name = "icon picker", w = 64, build = function(parent, w)
+			return UI.Button(parent, "Pick...", w, 24, function()
+				if Locked() then return end
+				UI.OpenIconPicker(function(v) frame.fIcon:SetText(tostring(v)) end)
+			end)
+		end },
+	})
 	frame.iconPreview = frame.fIcon:CreateTexture(nil, "ARTWORK")
 	frame.iconPreview:SetWidth(18)
 	frame.iconPreview:SetHeight(18)
@@ -308,10 +315,9 @@ local function BuildWheelsTab(t)
 	frame.iconPreview:Hide()
 	frame.fIcon:SetScript("OnTextChanged", function()
 		local path = IconPath(string.gsub(frame.fIcon:GetText() or "", "^%s*(.-)%s*$", "%1"))
-		if path and string.lower(path) ~= "interface\\icons\\none" then frame.iconPreview:SetTexture(path); frame.iconPreview:Show()
+		if path and string.lower(tostring(path)) ~= "interface\\icons\\none" then frame.iconPreview:SetTexture(path); frame.iconPreview:Show()
 		else frame.iconPreview:Hide() end
 	end)
-	adone()
 	frame.fText = R:Edit("Chat text   (%t your target, %p you, %z your zone)")
 	frame.fText:SetMaxLetters(250)
 	R:Caption("Emote")
