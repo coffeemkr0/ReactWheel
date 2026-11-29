@@ -3,7 +3,7 @@
 ## Notes: Radial menu of quick chat reactions with smart reply targeting. Multiple wheels, fully customizable.
 ## Author: coffeemkr0
 ## IconTexture: Interface\AddOns\ReactWheel\Textures\AddonIcon
-## Version: 1.1.0
+## Version: 1.1.1
 ## SavedVariables: ReactWheelDB
 ## SavedVariablesPerCharacter: ReactWheelCharDB
 Locales.lua
