@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **New icons:** a proper icon in the AddOn list and a new minimap button icon (a speech bubble in a teal wheel), so it no longer shows a red question mark and is easy to tell apart from ActionWheels.
+
 ## 1.1.0
 - **Settings window overhaul** (same look as ActionWheels): flat, colour-coded buttons (blue = main action, green = add, red = delete / reset, grey = everything else), underline tabs, and every control placed by a layout engine, so nothing overlaps.
 - **Wheels tab in three panes:** wheel list, this wheel with a clickable ring preview, and the slot editor on the right. The old slot editor popup is gone; right-click > Slot settings... opens the window on that slot.
