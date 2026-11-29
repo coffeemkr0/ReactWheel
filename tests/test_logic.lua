@@ -566,11 +566,14 @@ eq(UIp.IconTexture("Interface\\AddOns\\X\\Y"), "Interface\\AddOns\\X\\Y", "a pat
 local pickedIcon
 UIp.OpenIconPicker(function(v) pickedIcon = v end)
 local pk = UIp.IconPicker()
+eq(pk.set, "emoji", "the picker starts on the Emoji set"); eq(pk.cells[#RW.EMOJI]:IsShown(), true, "every emoji is shown"); eq(pk.cells[#RW.EMOJI + 1]:IsShown(), false, "and nothing else")
+pk.setButtons.all._OnClick(pk.setButtons.all)
 eq(pk:IsShown(), true, "the picker opens"); eq(pk.cells[1]:IsShown(), true, "icons are shown"); eq(pk.cells[4]:IsShown(), true, "all four"); eq(pk.cells[5]:IsShown(), false, "and no more")
 eq(string.find(pk.pageText:GetText(), "Page 1 of 1", 1, true) ~= nil, true, "the page counter")
 pk.cells[2]._OnClick(pk.cells[2])
 eq(pickedIcon, "Spell_Nature_Heal", "clicking an icon hands it back"); eq(pk:IsShown(), false, "and closes the picker")
 UIp.OpenIconPicker(function(v) pickedIcon = v end)
+pk.setButtons.all._OnClick(pk.setButtons.all)
 pk.search:SetText("sword"); pk.search._OnTextChanged(pk.search)
 eq(pk.cells[1]:IsShown(), true, "searching narrows the page"); eq(pk.cells[2]:IsShown(), false, "to the matches")
 pk.setButtons.spells._OnClick(pk.setButtons.spells)
@@ -581,6 +584,7 @@ GetMacroIcons = function(t) for i = 1, 150 do t[i] = 130000 + i end end
 GetLooseMacroIcons, GetMacroItemIcons = nil, nil
 UIp.ResetIconCache()
 UIp.OpenIconPicker(function(v) pickedIcon = v end)
+pk.setButtons.all._OnClick(pk.setButtons.all)
 eq(string.find(pk.pageText:GetText(), "Page 1 of 3", 1, true) ~= nil, true, "150 icons make 3 pages of 63")
 pk.next._OnClick(pk.next); eq(pk.page, 2, "next page"); eq(pk.cells[1].value, 130064, "the second page starts after the first")
 pk.page = 3; pk.next._OnClick(pk.next); eq(pk.page, 3, "no paging past the last page")
@@ -590,11 +594,23 @@ pk:Hide()
 GetMacroIcons, GetLooseMacroIcons, GetMacroItemIcons, GetLooseMacroItemIcons = nil, nil, nil, nil
 UIp.ResetIconCache()
 UIp.OpenIconPicker(function() end)
+pk.setButtons.all._OnClick(pk.setButtons.all)
 eq(#UIp.IconList("all"), 0, "no icon API: an empty list, no error"); eq(pk.cells[1]:IsShown(), false, "nothing to show")
 pk:Hide(); UIp.ResetIconCache()
 local pickBtn
 for _, e in ipairs(UIp.rects) do if e.n == "icon picker" then pickBtn = true end end
 eq(pickBtn, true, "the slot editor has a Pick... button beside the icon box")
+-- emoji
+eq(#RW.EMOJI, 24, "24 emoji"); eq(RW.EmojiPath("Smile"), "Interface\\AddOns\\ReactWheel\\Textures\\Emoji\\Smile", "an emoji is a texture path inside the addon")
+eq(UIp.IconName(RW.EmojiPath("HeartEyes")), "Heart eyes", "emoji have friendly names"); eq(UIp.IconName("INV_Misc_Note_01"), "INV_Misc_Note_01", "icon names are shown as they are")
+eq(UIp.IconName("Interface\\Icons\\INV_Sword_01"), "INV_Sword_01", "a path shows its file name")
+eq(#UIp.FilterIcons("emoji", "heart"), 3, "searching emoji by name: Heart eyes, Heart and Broken heart")
+for _, e in ipairs(RW.EMOJI) do
+	local fh = io.open("Textures/Emoji/" .. e[1] .. ".tga", "rb")
+	eq(fh ~= nil, true, "the texture file for emoji " .. e[1] .. " exists")
+	if fh then fh:close() end
+end
+eq(RW.IconPath(RW.EmojiPath("Smile")), RW.EmojiPath("Smile"), "an emoji path is used as is")
 eq(RW.IconPath("134400"), 134400, "a typed file number is used as a number"); eq(RW.IconPath(134400), 134400, "and a number stays one")
 eq(RW.IconPath("INV_Misc_Note_01"), "Interface\\Icons\\INV_Misc_Note_01", "a name gets the icon folder"); eq(RW.IconPath(""), nil, "empty means no icon")
 eq(RW.SlotFromFields({ icon = " 134400 " }).icon, "134400", "a number typed in the editor is kept")

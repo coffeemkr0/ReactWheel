@@ -52,3 +52,14 @@ function RW.SlotFromFields(f, old)
 	return s
 end
 
+
+-- Emoji icons (our own textures, Textures/Emoji): { file name, display name }
+local EMOJI_DIR = "Interface\\AddOns\\ReactWheel\\Textures\\Emoji\\"
+RW.EMOJI = {
+	{ "Smile", "Smile" }, { "Grin", "Grin" }, { "Laugh", "Laughing" }, { "Wink", "Wink" }, { "Cool", "Cool" },
+	{ "HeartEyes", "Heart eyes" }, { "Kiss", "Kiss" }, { "Blush", "Blush" }, { "Silly", "Silly" }, { "Meh", "Meh" },
+	{ "Surprised", "Surprised" }, { "Sleep", "Sleepy" }, { "Sad", "Sad" }, { "Cry", "Crying" }, { "Angry", "Angry" },
+	{ "Heart", "Heart" }, { "BrokenHeart", "Broken heart" }, { "Star", "Star" }, { "Fire", "Fire" }, { "Check", "Yes" },
+	{ "Cross", "No" }, { "Question", "Question" }, { "Exclamation", "Warning" }, { "Skull", "Skull" },
+}
+function RW.EmojiPath(file) return EMOJI_DIR .. file end

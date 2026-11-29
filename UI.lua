@@ -657,6 +657,12 @@ end
 local ICON_COLS, ICON_ROWS, ICON_SIZE, ICON_GAP = 9, 7, 40, 4
 local ICON_PER_PAGE = ICON_COLS * ICON_ROWS
 local iconSets -- { all = {...}, spells = {...}, items = {...} }, built on first use
+UI.extraSets = {}  -- sets the addon supplies itself (emoji): { key, label, list, names }
+
+-- Register a set of the addon's own icons for the picker. list = texture paths; names[path] = display name.
+function UI.AddIconSet(key, label, list, names)
+	UI.extraSets[#UI.extraSets + 1] = { key = key, label = label, list = list, names = names or {} }
+end
 
 local function collectIcons(...)
 	local out, seen = {}, {}
@@ -691,7 +697,19 @@ function UI.IconList(which)
 		end
 		iconSets = { all = all, spells = spells, items = items }
 	end
+	for _, set in ipairs(UI.extraSets) do
+		if set.key == which then return set.list end
+	end
 	return iconSets[which or "all"] or iconSets.all
+end
+
+-- What to call a listed icon: an addon icon's display name, else the name itself (or the file number).
+function UI.IconName(v)
+	for _, set in ipairs(UI.extraSets) do
+		if set.names[v] then return set.names[v] end
+	end
+	if type(v) == "string" then return (string.match(v, "([^\\/]+)$")) or v end
+	return tostring(v)
 end
 
 function UI.ResetIconCache() iconSets = nil end
@@ -710,7 +728,7 @@ function UI.FilterIcons(which, query)
 	if query == "" then return list end
 	local out = {}
 	for _, v in ipairs(list) do
-		if string.find(string.lower(tostring(v)), query, 1, true) then out[#out + 1] = v end
+		if string.find(string.lower(UI.IconName(v)), query, 1, true) then out[#out + 1] = v end
 	end
 	return out
 end
@@ -767,7 +785,12 @@ function UI.OpenIconPicker(onPick)
 
 		local inner = W - 20
 		local setW, gap = 58, 4
-		local boxW = inner - 3 * setW - 3 * gap
+		local setSpecs = {}
+		for _, set in ipairs(UI.extraSets) do setSpecs[#setSpecs + 1] = { set.key, set.label } end
+		for _, spec in ipairs({ { "all", "All" }, { "spells", "Spells" }, { "items", "Items" } }) do setSpecs[#setSpecs + 1] = spec end
+		local boxW = inner - #setSpecs * (setW + gap)
+		f.firstSet = setSpecs[1][1]
+		f.set = f.firstSet
 		f.search = UI.Edit(f, boxW, 24)
 		f.search:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -38)
 		f.search:SetMaxLetters(40)
@@ -777,7 +800,7 @@ function UI.OpenIconPicker(onPick)
 			f.page = 1
 			refreshPicker()
 		end)
-		for i, spec in ipairs({ { "all", "All" }, { "spells", "Spells" }, { "items", "Items" } }) do
+		for i, spec in ipairs(setSpecs) do
 			local key = spec[1]
 			local b = UI.Button(f, spec[2], setW, 24, function() f.set = key; f.page = 1; refreshPicker() end)
 			b:SetPoint("TOPLEFT", f, "TOPLEFT", 10 + boxW + gap + (i - 1) * (setW + gap), -38)
@@ -808,7 +831,7 @@ function UI.OpenIconPicker(onPick)
 			b:SetScript("OnEnter", function(self)
 				if self.value == nil or self.value == false then return end
 				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-				GameTooltip:AddLine(tostring(self.value), 1, 1, 1)
+				GameTooltip:AddLine(UI.IconName(self.value), 1, 1, 1)
 				GameTooltip:Show()
 			end)
 			b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -830,7 +853,7 @@ function UI.OpenIconPicker(onPick)
 		f:Hide()
 	end
 	picker.onPick = onPick or false
-	picker.page, picker.query = 1, ""
+	picker.page, picker.query, picker.set = 1, "", picker.firstSet
 	local was = UI.loading
 	UI.loading = true
 	picker.search:SetText("")

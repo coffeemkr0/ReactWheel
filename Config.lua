@@ -37,6 +37,17 @@ local function SlotName(s)
 end
 local IconPath = RW.IconPath
 
+-- the picker's Emoji set
+do
+	local list, names = {}, {}
+	for _, e in ipairs(RW.EMOJI) do
+		local path = RW.EmojiPath(e[1])
+		list[#list + 1] = path
+		names[path] = e[2]
+	end
+	UI.AddIconSet("emoji", "Emoji", list, names)
+end
+
 ---------------------------------------------------------------------------
 -- Wheels tab: wheel list | preview | slot editor
 ---------------------------------------------------------------------------
