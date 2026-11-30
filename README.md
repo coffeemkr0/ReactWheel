@@ -100,7 +100,7 @@ All of the timings and the order of the checks can be changed in **Settings → 
 - **Play emote when** – only where people can see it (default), always, or never
 - **Slash command** – run something like `/dance` or `/roll` instead of sending text
 - **Send to** – the wheel's default, smart reply, Say, Party, Raid, Guild, or whisper your target
-- **Icon** – press **Pick...** to choose an icon: the **Emoji** tab has 24 built-in emoji (faces, heart, star, fire, yes / no and more), and All / Spells / Items list the game's own icons (page through them, search by name; hover for the name). Leave *Colour* on White for emoji, since a colour tints them. Or type a game icon name such as `INV_Misc_Note_01`, a file number, or a full path. Leave it empty to show the label as text
+- **Icon** – press **Pick...** to choose an icon: the **Emoji** tab has 30 built-in emoji (faces, heart, star, fire, yes / no, party popper, praise hands, wave, trophy, oops, 100 and more), and All / Spells / Items list the game's own icons (page through them, search by name; hover for the name). Leave *Colour* on White for emoji, since a colour tints them. Or type a game icon name such as `INV_Misc_Note_01`, a file number, or a full path. Leave it empty to show the label as text
 - **Colour** – white, green, red, pink, blue or gold
 - **Opens another wheel** – turns the slice into a button that opens a sub-wheel
 

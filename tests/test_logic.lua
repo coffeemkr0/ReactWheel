@@ -601,7 +601,7 @@ local pickBtn
 for _, e in ipairs(UIp.rects) do if e.n == "icon picker" then pickBtn = true end end
 eq(pickBtn, true, "the slot editor has a Pick... button beside the icon box")
 -- emoji
-eq(#RW.EMOJI, 24, "24 emoji"); eq(RW.EmojiPath("Smile"), "Interface\\AddOns\\ReactWheel\\Textures\\Emoji\\Smile", "an emoji is a texture path inside the addon")
+eq(#RW.EMOJI, 30, "30 emoji"); eq(RW.EmojiPath("Smile"), "Interface\\AddOns\\ReactWheel\\Textures\\Emoji\\Smile", "an emoji is a texture path inside the addon")
 eq(UIp.IconName(RW.EmojiPath("HeartEyes")), "Heart eyes", "emoji have friendly names"); eq(UIp.IconName("INV_Misc_Note_01"), "INV_Misc_Note_01", "icon names are shown as they are")
 eq(UIp.IconName("Interface\\Icons\\INV_Sword_01"), "INV_Sword_01", "a path shows its file name")
 eq(#UIp.FilterIcons("emoji", "heart"), 3, "searching emoji by name: Heart eyes, Heart and Broken heart")

@@ -58,8 +58,9 @@ local EMOJI_DIR = "Interface\\AddOns\\ReactWheel\\Textures\\Emoji\\"
 RW.EMOJI = {
 	{ "Smile", "Smile" }, { "Grin", "Grin" }, { "Laugh", "Laughing" }, { "Wink", "Wink" }, { "Cool", "Cool" },
 	{ "HeartEyes", "Heart eyes" }, { "Kiss", "Kiss" }, { "Blush", "Blush" }, { "Silly", "Silly" }, { "Meh", "Meh" },
-	{ "Surprised", "Surprised" }, { "Sleep", "Sleepy" }, { "Sad", "Sad" }, { "Cry", "Crying" }, { "Angry", "Angry" },
+	{ "Surprised", "Surprised" }, { "Oops", "Oops" }, { "Sleep", "Sleepy" }, { "Sad", "Sad" }, { "Cry", "Crying" }, { "Angry", "Angry" },
 	{ "Heart", "Heart" }, { "BrokenHeart", "Broken heart" }, { "Star", "Star" }, { "Fire", "Fire" }, { "Check", "Yes" },
 	{ "Cross", "No" }, { "Question", "Question" }, { "Exclamation", "Warning" }, { "Skull", "Skull" },
+	{ "Nice", "Nice (100)" }, { "PartyPopper", "Party popper" }, { "Praise", "Praise hands" }, { "Wave", "Wave" }, { "Trophy", "Trophy" },
 }
 function RW.EmojiPath(file) return EMOJI_DIR .. file end

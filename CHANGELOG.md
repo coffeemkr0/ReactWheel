@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- **Emoji icons:** 24 emoji drawn for ReactWheel (Smile, Grin, Laughing, Wink, Cool, Heart eyes, Kiss, Blush, Silly, Meh, Surprised, Sleepy, Sad, Crying, Angry, Heart, Broken heart, Star, Fire, Yes, No, Question, Warning, Skull). Press **Pick...** next to Icon in the slot editor; the picker opens on a new **Emoji** tab, and they can be searched by name.
+- **Emoji icons:** 30 emoji drawn for ReactWheel (Smile, Grin, Laughing, Wink, Cool, Heart eyes, Kiss, Blush, Silly, Meh, Surprised, Oops, Sleepy, Sad, Crying, Angry, Heart, Broken heart, Star, Fire, Yes, No, Question, Warning, Skull, Nice (100), Party popper, Praise hands, Wave, Trophy). Press **Pick...** next to Icon in the slot editor; the picker opens on a new **Emoji** tab, and they can be searched by name.
 
 ## 1.1.1
 - **Icon picker:** a **Pick...** button beside the Icon box in the slot editor opens a grid of the game's icons. Page with the arrows or the mouse wheel, search by name, filter Spells / Items, hover for the name, click to choose. File numbers now work in the Icon box too.
